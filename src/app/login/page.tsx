@@ -1,28 +1,21 @@
 "use client";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("waseemsamra@gmail.com");
   const [password, setPassword] = useState("Samra@2008@");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const router = useRouter();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError("");
     const supabase = createClient();
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) { setError(error.message); setLoading(false); return; }
-    if (data?.user) {
-      const { data: profile } = await supabase.from('profiles').select('role_id').eq('id', data.user.id).single();
-      if (profile?.role_id === 1) { router.replace('/admin/dashboard'); return; }
-      router.replace('/'); return;
-    }
-    setLoading(false);
+    window.location.href = '/admin/dashboard';
   };
 
   return (
