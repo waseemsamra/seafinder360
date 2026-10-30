@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
@@ -9,16 +10,18 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const router = useRouter();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError("");
-    if (email === "waseemsamra@gmail.com" && password === "Samra@2008@") {
-      localStorage.setItem('admin_auth', 'true');
-      router.replace('/admin/dashboard');
-      return;
+    const supabase = createClient();
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) { setError(error.message); setLoading(false); return; }
+    if (data?.user) {
+      const { data: profile } = await supabase.from('profiles').select('role_id').eq('id', data.user.id).maybeSingle();
+      if (profile?.role_id === 1) { router.replace('/admin/dashboard'); return; }
+      router.replace('/'); return;
     }
-    setError('Invalid credentials');
     setLoading(false);
   };
 

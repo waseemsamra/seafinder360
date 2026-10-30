@@ -11,9 +11,13 @@ interface AdminLayoutProps {
 }
 
 export default function AdminLayout({ children, user, activePage = "users" }: AdminLayoutProps) {
-  const handleLogout = () => {
-    localStorage.removeItem('admin_auth');
-    window.location.href = "/login";
+  const handleLogout = async () => {
+    try {
+      const { createClient } = await import("@/lib/supabase/client");
+      const supabase = createClient();
+      await supabase.auth.signOut();
+    } catch {}
+    window.location.href = "/";
   };
 
   return (
