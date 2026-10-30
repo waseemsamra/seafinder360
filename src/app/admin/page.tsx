@@ -1,12 +1,12 @@
 "use client";
 
-import AdminLayout from "@/components/AdminLayout";
-import DashboardContent from "@/components/DashboardContent";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 export default function AdminPage() {
-  return (
-    <AdminLayout user={{ username: 'Admin User' }} activePage="dashboard">
-      <DashboardContent />
-    </AdminLayout>
-  );
+  const router = useRouter();
+  useEffect(() => {
+    router.replace('/login');
+  }, [router]);
+  return null;
 }
