@@ -12,14 +12,8 @@ interface AdminLayoutProps {
 
 export default function AdminLayout({ children, user, activePage = "users" }: AdminLayoutProps) {
   const handleLogout = () => {
-    try { localStorage.clear(); sessionStorage.clear(); } catch {}
-    try {
-      document.cookie.split(";").forEach((c) => {
-        const name = c.split("=")[0].trim();
-        document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
-      });
-    } catch {}
-    window.location.href = "/";
+    localStorage.removeItem('admin_auth');
+    window.location.href = "/login";
   };
 
   return (
@@ -72,7 +66,7 @@ export default function AdminLayout({ children, user, activePage = "users" }: Ad
         <div className="main-layout">
           <aside className="sidebar">
             <nav className="nav-menu">
-              <Link href="/admin" className={`nav-item ${activePage === 'dashboard' ? 'active' : ''}`}>
+              <Link href="/admin/dashboard" className={`nav-item ${activePage === 'dashboard' ? 'active' : ''}`}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                 Dashboard
               </Link>
@@ -126,14 +120,6 @@ export default function AdminLayout({ children, user, activePage = "users" }: Ad
         .nav-item.active { background-color: var(--active-bg); color: var(--active-text); font-weight: 600; }
         .nav-item svg { flex-shrink: 0; }
         .main-content { flex: 1; padding: 30px; max-width: calc(100vw - 260px); }
-        @media (max-width: 1024px) {
-          .sidebar { width: 220px; }
-          .main-content { max-width: calc(100vw - 220px); padding: 20px; }
-        }
-        @media (max-width: 768px) {
-          .sidebar { display: none; }
-          .main-content { max-width: 100%; }
-        }
       `}</style>
     </>
   );
