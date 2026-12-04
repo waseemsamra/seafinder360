@@ -146,13 +146,13 @@ export default function SearchClient() {
                     <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: '1.8rem', color: '#1A222C', fontWeight: 400 }}>{group.title}</h2>
                     <span style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1.5px', color: '#6B7280', fontWeight: 600 }}>{group.yachts.length} YACHTS</span>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, 280px)', gap: '16px' }} className="yacht-grid">
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }} className="yacht-grid">
                     {group.yachts.map((yacht: any, idxCard: number) => (
                       <div
                         key={yacht.id || idxCard}
                         onClick={() => handleCardClick(yacht)}
                         style={{
-                          width: '280px',
+                          width: '100%',
                           backgroundColor: '#FFFFFF',
                           display: 'flex',
                           flexDirection: 'column',
