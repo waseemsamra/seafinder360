@@ -372,7 +372,7 @@ export default function YachtsPage() {
               <button className="btn-primary" onClick={async()=>{
                 try {
                   const updates = Object.entries(bulkPrices).map(([id,price])=>({id,price}));
-                  const res = await fetch('/api/admin/yachts',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(updates)});
+                  const res = await fetch('/api/admin/yachts',{method:'PUT',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify(updates)});
                   const data = await res.json();
                   if (data.error) { alert(data.error); return; }
                   setShowBulk(false);
