@@ -61,8 +61,8 @@ export async function middleware(req: NextRequest) {
     return res
   }
 
-  // Protect API routes
-  if (pathname.startsWith('/api/admin')) {
+  // Protect API routes (except bulk yacht prices)
+  if (pathname.startsWith('/api/admin') && pathname !== '/api/admin/yachts') {
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
