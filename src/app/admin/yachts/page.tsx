@@ -41,6 +41,8 @@ export default function YachtsPage() {
   const [editingId, setEditingId] = useState<number | string | null>(null);
   const [yachts, setYachts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showBulk, setShowBulk] = useState(false);
+  const [bulkPrices, setBulkPrices] = useState<Record<string, string>>({});
   const [searchTerm, setSearchTerm] = useState("");
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -201,6 +203,7 @@ export default function YachtsPage() {
         {view === "list" ? (
           <div style={{display:'flex',gap:'12px',alignItems:'center'}}>
             <input type="text" placeholder="Search yachts by name..." value={searchTerm} onChange={(e)=>setSearchTerm(e.target.value)} style={{padding:'10px 16px',border:'1px solid #E5E7EB',borderRadius:'8px',fontSize:'14px',minWidth:'280px',color:'#1A222C',background:'#FFFFFF'}}/>
+            <button className="btn-secondary" onClick={()=>{setBulkPrices(Object.fromEntries(yachts.map(y=>[y.id, y.raw?.price ?? y.raw?.price_per_hour ?? ""]))); setShowBulk(true);}} style={{marginRight:'8px'}}>Bulk Prices</button>
             <button className="btn-primary" onClick={()=>showForm()}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Add Yacht</button>
           </div>
         ) : (
@@ -348,6 +351,40 @@ export default function YachtsPage() {
         .upload-box p{font-size:14px;font-weight:600;color:#1A222C;}
         .upload-box span{font-size:12px;color:#6B7280;}
       `}</style>
+      {showBulk && (
+        <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.5)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:1000}}>
+          <div style={{background:'white',padding:'30px',borderRadius:'8px',width:'100%',maxWidth:'600px',maxHeight:'80vh',overflow:'auto'}}>
+            <h2 style={{marginBottom:'20px'}}>Bulk Edit Prices</h2>
+            <table style={{width:'100%',borderCollapse:'collapse'}}>
+              <thead><tr><th style={{textAlign:'left',padding:'8px'}}>Yacht</th><th style={{textAlign:'left',padding:'8px'}}>Price (AED)</th></tr></thead>
+              <tbody>
+                {yachts.map(y => (
+                  <tr key={y.id} style={{borderBottom:'1px solid #eee'}}>
+                    <td style={{padding:'8px'}}>{y.name}</td>
+                    <td style={{padding:'8px'}}>
+                      <input type="number" value={bulkPrices[y.id] ?? ''} onChange={e=>setBulkPrices({...bulkPrices,[y.id]:e.target.value})} style={{width:'100%',padding:'8px',border:'1px solid #ddd',borderRadius:'4px'}} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div style={{display:'flex',gap:'10px',marginTop:'20px'}}>
+              <button className="btn-primary" onClick={async()=>{
+                try {
+                  const updates = Object.entries(bulkPrices).map(([id,price])=>({id,price}));
+                  const res = await fetch('/api/admin/yachts',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(updates)});
+                  const data = await res.json();
+                  if (data.error) { alert(data.error); return; }
+                  setShowBulk(false);
+                  fetchYachts();
+                } catch(e){ alert('Failed'); }
+              }}>Save All</button>
+              <button className="btn-secondary" onClick={()=>setShowBulk(false)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </AdminLayout>
   );
 }
