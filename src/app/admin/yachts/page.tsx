@@ -375,6 +375,7 @@ export default function YachtsPage() {
                   const res = await fetch('/api/admin/yachts',{method:'PUT',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify(updates)});
                   const data = await res.json();
                   if (data.error) { alert(data.error); return; }
+                  alert('Saved!');
                   setShowBulk(false);
                   fetchYachts();
                 } catch(e){ alert('Failed'); }
