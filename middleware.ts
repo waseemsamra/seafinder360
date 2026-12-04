@@ -51,9 +51,8 @@ export async function middleware(req: NextRequest) {
 
   const isAdminRoute =
     (pathname === '/admin' || pathname.startsWith('/admin/')) &&
-    pathname !== '/admin/login' ||
-    PROTECTED_ADMIN.some((p) => pathname === p) ||
-    PROTECTED_ADMIN_PREFIX.some((p) => pathname.startsWith(p))
+    pathname !== '/admin/login' &&
+    !pathname.startsWith('/admin/login')
 
   if (isAdminRoute) {
     if (!user) {
