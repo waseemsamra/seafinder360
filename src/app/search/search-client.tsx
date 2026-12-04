@@ -85,11 +85,11 @@ export default function SearchClient() {
                   placeholder="Search yacht name..." 
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  style={{ width: '300px', padding: '12px 15px', border: '1px solid #E5E7EB', borderRadius: '4px', fontSize: '14px', outline: 'none' }}
+                  style={{ width: '100%', maxWidth: '300px', padding: '12px 15px', border: '1px solid #E5E7EB', borderRadius: '4px', fontSize: '14px', outline: 'none', boxSizing: 'border-box' }}
                 />
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                <select style={{ width: '200px', padding: '12px 15px', border: '1px solid #E5E7EB', borderRadius: '4px', fontSize: '14px', color: '#1F2937', backgroundColor: 'white', cursor: 'pointer', outline: 'none' }}>
+                <select style={{ width: '100%', maxWidth: '200px', padding: '12px 15px', border: '1px solid #E5E7EB', borderRadius: '4px', fontSize: '14px', color: '#1F2937', backgroundColor: 'white', cursor: 'pointer', outline: 'none', boxSizing: 'border-box' }}>
                   <option>Recommended</option>
                   <option>Price: Low to High</option>
                   <option>Price: High to Low</option>
@@ -98,7 +98,7 @@ export default function SearchClient() {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '20px', alignItems: 'end', marginBottom: '20px' }} className="filters-row">
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '20px', alignItems: 'end', marginBottom: '20px' }} className="filters-row">
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 <label style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px', color: '#6B7280', fontWeight: 600 }}>PRICE PER HOUR, UP TO AED <br/><span style={{ color: '#6B7280' }}>{Number(priceLimit).toLocaleString()}</span></label>
                 <input type="range" min={0} max={maxPriceOverall} step={maxPriceOverall > 0 ? Math.max(100, Math.round(maxPriceOverall/50)) : 500} value={priceLimit || maxPriceOverall} onChange={(e) => setPriceLimit(Number(e.target.value))} style={{ width: '100%', marginTop: '10px' }} />
