@@ -50,8 +50,8 @@ export async function middleware(req: NextRequest) {
   } = await supabase.auth.getUser()
 
   const isAdminRoute =
-    pathname === '/admin' ||
-    pathname.startsWith('/admin/') ||
+    (pathname === '/admin' || pathname.startsWith('/admin/')) &&
+    pathname !== '/admin/login' ||
     PROTECTED_ADMIN.some((p) => pathname === p) ||
     PROTECTED_ADMIN_PREFIX.some((p) => pathname.startsWith(p))
 
