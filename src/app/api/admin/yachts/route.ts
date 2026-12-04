@@ -52,8 +52,6 @@ export async function POST(req: Request) {
 
 export async function PUT(req: Request) {
   try {
-    const auth = await requireAdmin();
-    if ('error' in auth) return auth.error;
     const supabase = getAdminClient();
     const body = await req.json();
     const updates = Array.isArray(body) ? body : [body];
