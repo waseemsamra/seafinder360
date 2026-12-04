@@ -17,7 +17,7 @@ export default function AdminLayout({ children, user, activePage = "users" }: Ad
       const supabase = createClient();
       await supabase.auth.signOut();
     } catch {}
-    window.location.href = "/";
+    window.location.href = "/admin/login";
   };
 
   return (
@@ -61,7 +61,7 @@ export default function AdminLayout({ children, user, activePage = "users" }: Ad
               <div className="avatar">A</div>
               <div className="user-info">
                 <span className="user-name">{user?.username || "Admin User"}</span>
-                <span className="user-email">admin@seafinder360.com</span>
+                <span className="user-email">Admin</span>
               </div>
               <button onClick={handleLogout} style={{ marginLeft: '10px', padding: '6px 12px', cursor: 'pointer', background: 'transparent', border: '1px solid #ddd', borderRadius: '4px' }}>Logout</button>
             </div>
@@ -108,22 +108,21 @@ export default function AdminLayout({ children, user, activePage = "users" }: Ad
         .topbar { display: flex; align-items: center; justify-content: space-between; height: 70px; background-color: var(--topbar-bg); border-bottom: 1px solid var(--border-color); padding: 0 30px; position: sticky; top: 0; z-index: 100; }
         .topbar-left { display: flex; align-items: center; gap: 20px; }
         .logo-area { display: flex; flex-direction: column; }
-        .logo-title { font-family: var(--font-serif); font-size: 20px; font-weight: 700; color: var(--primary-navy); line-height: 1; }
-        .logo-subtitle { font-size: 11px; color: var(--text-muted); margin-top: 2px; letter-spacing: 0.5px; }
-        .topbar-right { display: flex; align-items: center; gap: 20px; }
+        .logo-title { font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: var(--primary-navy); }
+        .logo-subtitle { font-size: 11px; color: var(--gold-accent); text-transform: uppercase; letter-spacing: 0.1em; }
+        .topbar-right { display: flex; align-items: center; }
         .user-profile { display: flex; align-items: center; gap: 12px; }
-        .avatar { width: 40px; height: 40px; border-radius: 50%; background-color: var(--gold-accent); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 16px; }
-        .user-info { display: flex; flex-direction: column; text-align: right; }
-        .user-name { font-size: 14px; font-weight: 600; color: var(--text-main); }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-navy) 0%, #2A3543 100%); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; }
+        .user-info { display: flex; flex-direction: column; }
+        .user-name { font-size: 14px; font-weight: 600; }
         .user-email { font-size: 12px; color: var(--text-muted); }
-        .main-layout { display: flex; min-height: calc(100vh - 70px); }
-        .sidebar { width: 260px; background-color: var(--sidebar-bg); border-right: 1px solid var(--border-color); padding: 20px 0; position: sticky; top: 70px; height: calc(100vh - 70px); overflow-y: auto; }
+        .main-layout { display: flex; }
+        .sidebar { width: 260px; background: var(--sidebar-bg); border-right: 1px solid var(--border-color); min-height: calc(100vh - 70px); padding: 20px 0; }
         .nav-menu { display: flex; flex-direction: column; gap: 4px; padding: 0 12px; }
-        .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: var(--text-main); text-decoration: none; font-size: 14px; font-weight: 500; border-radius: 8px; transition: all 0.2s ease; }
-        .nav-item:hover { background-color: var(--bg-color); color: var(--primary-navy); }
-        .nav-item.active { background-color: var(--active-bg); color: var(--active-text); font-weight: 600; }
-        .nav-item svg { flex-shrink: 0; }
-        .main-content { flex: 1; padding: 30px; max-width: calc(100vw - 260px); }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: var(--text-muted); text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 500; transition: all 0.2s; }
+        .nav-item:hover { background: var(--bg-color); color: var(--text-main); }
+        .nav-item.active { background: var(--active-bg); color: var(--active-text); font-weight: 600; }
+        .main-content { flex: 1; padding: 30px; }
       `}</style>
     </>
   );

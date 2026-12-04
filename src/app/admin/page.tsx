@@ -1,5 +1,10 @@
-import { redirect } from 'next/navigation';
+"use client";
+
+import { useEffect } from "react";
 
 export default function AdminPage() {
-  redirect('/admin/dashboard');
+  useEffect(() => {
+    window.location.href = '/admin/login';
+  }, []);
+  return null;
 }

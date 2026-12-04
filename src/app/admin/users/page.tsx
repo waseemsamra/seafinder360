@@ -1,249 +1,264 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import AdminLayout from "@/components/AdminLayout";
 
-export default function AdminUsersPage() {
+interface User {
+  id: string;
+  email: string;
+  username: string;
+  full_name: string;
+  role_id: number;
+  phone?: string;
+  created_at: string;
+}
+
+export default function UsersPage() {
+  const [users, setUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showModal, setShowModal] = useState(false);
+  const [showPassModal, setShowPassModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [form, setForm] = useState({ email: '', password: '', full_name: '', username: '', role_id: 2, phone: '' });
+  const [newPass, setNewPass] = useState('');
+  const [editForm, setEditForm] = useState({ id: '', email: '', full_name: '', username: '', phone: '', role_id: 2 });
+
+  const fetchUsers = async () => {
+    const res = await fetch('/api/admin/users');
+    const data = await res.json();
+    setUsers(data.users || []);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchUsers();
+  }, []);
+
+  const createUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await fetch('/api/admin/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(form),
+    });
+    const data = await res.json();
+    if (data.error) { alert(data.error); return; }
+    setShowModal(false);
+    setForm({ email: '', password: '', full_name: '', username: '', role_id: 2, phone: '' });
+    fetchUsers();
+  };
+
+  const updateRole = async (id: string, role_id: number) => {
+    await fetch('/api/admin/users', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, role_id }),
+    });
+    fetchUsers();
+  };
+
+  const openEdit = (user: User) => {
+    setEditForm({
+      id: user.id,
+      email: user.email || '',
+      full_name: user.full_name || '',
+      username: user.username || '',
+      phone: user.phone || '',
+      role_id: user.role_id,
+    });
+    setShowEditModal(true);
+  };
+
+  const saveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await fetch('/api/admin/users', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(editForm),
+    });
+    const data = await res.json();
+    if (data.error) { alert(data.error); return; }
+    setShowEditModal(false);
+    fetchUsers();
+  };
+
+  const changePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedUser) return;
+    const res = await fetch('/api/admin/users/password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: selectedUser.id, password: newPass }),
+    });
+    const data = await res.json();
+    if (data.error) { alert(data.error); return; }
+    alert('Password updated');
+    setShowPassModal(false);
+    setNewPass('');
+  };
+
+  const deleteUser = async (id: string) => {
+    if (!confirm('Delete this user?')) return;
+    await fetch(`/api/admin/users?id=${id}`, { method: 'DELETE' });
+    fetchUsers();
+  };
+
   return (
-    <AdminLayout user={{ username: 'Admin User' }} activePage="users">
-      <header className="header">
-        <div className="header-title">
-          <h4>User Management</h4>
-          <h1>All Users</h1>
-          <p>Manage customers, yacht owners, and agents</p>
+    <AdminLayout activePage="users">
+      <div style={{ padding: '20px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' }}>
+          <h1 style={{ fontSize: '28px', fontWeight: 600 }}>Users</h1>
+          <button onClick={() => setShowModal(true)} style={{ padding: '10px 20px', background: '#1A222C', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
+            Add User
+          </button>
         </div>
-        <button className="btn-add">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-          Add User
-        </button>
-      </header>
 
-      <div className="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Type</th>
-              <th>Role</th>
-              <th>Status</th>
-              <th>Joined</th>
-              <th style={{ textAlign: 'right' }}>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td className="font-medium">Demo Customer</td>
-              <td className="text-muted">customer@demo.com</td>
-              <td><span className="badge badge-user">User</span></td>
-              <td>Charterer</td>
-              <td style={{ color: '#10B981', fontWeight: 500 }}>Active</td>
-              <td className="text-muted">10/11/2026</td>
-              <td>
-                <div className="actions">
-                  <button className="btn-action btn-edit">Edit</button>
-                  <button className="btn-action btn-disable">Disable</button>
-                  <button className="btn-action btn-delete">Delete</button>
+        {loading ? (
+          <div>Loading...</div>
+        ) : (
+          <div style={{ background: 'white', borderRadius: '8px', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr style={{ background: '#f9f9f9', borderBottom: '1px solid #e5e7eb' }}>
+                  <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: 600 }}>Username</th>
+                  <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: 600 }}>Full Name</th>
+                  <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: 600 }}>Email</th>
+                  <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: 600 }}>Phone</th>
+                  <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: 600 }}>Role</th>
+                  <th style={{ padding: '12px 16px', textAlign: 'left', fontWeight: 600 }}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {users.map((user) => (
+                  <tr key={user.id} style={{ borderBottom: '1px solid #f3f4f6' }}>
+                    <td style={{ padding: '12px 16px' }}>{user.username || '-'}</td>
+                    <td style={{ padding: '12px 16px' }}>{user.full_name || '-'}</td>
+                    <td style={{ padding: '12px 16px' }}>{user.email}</td>
+                    <td style={{ padding: '12px 16px' }}>{user.phone || '-'}</td>
+                    <td style={{ padding: '12px 16px' }}>
+                      <select value={user.role_id} onChange={(e) => updateRole(user.id, Number(e.target.value))} style={{ padding: '6px 10px', borderRadius: '4px', border: '1px solid #ddd' }}>
+                        <option value={1}>Admin</option>
+                        <option value={2}>User</option>
+                        <option value={3}>Vendor</option>
+                        <option value={4}>Agent</option>
+                        <option value={5}>Staff</option>
+                      </select>
+                    </td>
+                    <td style={{ padding: '12px 16px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      <button onClick={() => openEdit(user)} style={{ padding: '6px 12px', background: '#2563eb', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Edit</button>
+                      <button onClick={() => { setSelectedUser(user); setShowPassModal(true); }} style={{ padding: '6px 12px', background: '#f59e0b', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Change Password</button>
+                      <button onClick={() => deleteUser(user.id)} style={{ padding: '6px 12px', background: '#dc2626', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Delete</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {showModal && (
+          <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+            <div style={{ background: 'white', padding: '30px', borderRadius: '8px', width: '100%', maxWidth: '500px' }}>
+              <h2 style={{ marginBottom: '20px' }}>Add User</h2>
+              <form onSubmit={createUser}>
+                <div style={{ marginBottom: '15px' }}>
+                  <label style={{ display: 'block', marginBottom: '5px' }}>Username</label>
+                  <input value={form.username} onChange={(e) => setForm({...form, username: e.target.value})} required style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '4px', boxSizing: 'border-box' }} />
                 </div>
-              </td>
-            </tr>
-            <tr>
-              <td className="font-medium">Sam</td>
-              <td className="text-muted">info@dhowcruise.com</td>
-              <td><span className="badge badge-user">User</span></td>
-              <td>Yacht Owner</td>
-              <td style={{ color: '#10B981', fontWeight: 500 }}>Active</td>
-              <td className="text-muted">9/12/2026</td>
-              <td>
-                <div className="actions">
-                  <button className="btn-action btn-edit">Edit</button>
-                  <button className="btn-action btn-disable">Disable</button>
-                  <button className="btn-action btn-delete">Delete</button>
+                <div style={{ marginBottom: '15px' }}>
+                  <label style={{ display: 'block', marginBottom: '5px' }}>Full Name</label>
+                  <input value={form.full_name} onChange={(e) => setForm({...form, full_name: e.target.value})} style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '4px', boxSizing: 'border-box' }} />
                 </div>
-              </td>
-            </tr>
-            <tr>
-              <td className="font-medium">trustagent</td>
-              <td className="text-muted">info@agent.com</td>
-              <td><span className="badge badge-agent">Agent</span></td>
-              <td>Brokerage</td>
-              <td style={{ color: '#10B981', fontWeight: 500 }}>Active</td>
-              <td className="text-muted">9/8/2026</td>
-              <td>
-                <div className="actions">
-                  <button className="btn-action btn-edit">Edit</button>
-                  <button className="btn-action btn-disable">Disable</button>
-                  <button className="btn-action btn-delete">Delete</button>
+                <div style={{ marginBottom: '15px' }}>
+                  <label style={{ display: 'block', marginBottom: '5px' }}>Email</label>
+                  <input type="email" value={form.email} onChange={(e) => setForm({...form, email: e.target.value})} required style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '4px', boxSizing: 'border-box' }} />
                 </div>
-              </td>
-            </tr>
-            <tr>
-              <td className="font-medium">Mohammad</td>
-              <td className="text-muted">staff@seafinder360.com</td>
-              <td><span className="badge badge-user">User</span></td>
-              <td>Marina Staff</td>
-              <td style={{ color: '#EF4444', fontWeight: 500 }}>Inactive</td>
-              <td className="text-muted">8/24/2026</td>
-              <td>
-                <div className="actions">
-                  <button className="btn-action btn-edit">Edit</button>
-                  <button className="btn-action btn-disable">Enable</button>
-                  <button className="btn-action btn-delete">Delete</button>
+                <div style={{ marginBottom: '15px' }}>
+                  <label style={{ display: 'block', marginBottom: '5px' }}>Password</label>
+                  <input type="password" value={form.password} onChange={(e) => setForm({...form, password: e.target.value})} required style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '4px', boxSizing: 'border-box' }} />
                 </div>
-              </td>
-            </tr>
-            <tr>
-              <td className="font-medium">Admin User</td>
-              <td className="text-muted">admin@seafinder360.com</td>
-              <td><span className="badge badge-admin">Admin</span></td>
-              <td>Super Admin</td>
-              <td style={{ color: '#10B981', fontWeight: 500 }}>Active</td>
-              <td className="text-muted">8/29/2026</td>
-              <td>
-                <div className="actions">
-                  <button className="btn-action btn-edit">Edit</button>
-                  <button className="btn-action btn-disable" disabled style={{ opacity: 0.3, cursor: 'not-allowed' }}>Disable</button>
-                  <button className="btn-action btn-delete" disabled style={{ opacity: 0.3, cursor: 'not-allowed' }}>Delete</button>
+                <div style={{ marginBottom: '15px' }}>
+                  <label style={{ display: 'block', marginBottom: '5px' }}>Phone</label>
+                  <input value={form.phone} onChange={(e) => setForm({...form, phone: e.target.value})} style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '4px', boxSizing: 'border-box' }} />
                 </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                <div style={{ marginBottom: '20px' }}>
+                  <label style={{ display: 'block', marginBottom: '5px' }}>Role</label>
+                  <select value={form.role_id} onChange={(e) => setForm({...form, role_id: Number(e.target.value)})} style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '4px' }}>
+                    <option value={1}>Admin</option>
+                    <option value={2}>User</option>
+                    <option value={3}>Vendor</option>
+                    <option value={4}>Agent</option>
+                    <option value={5}>Staff</option>
+                  </select>
+                </div>
+                <div style={{ display: 'flex', gap: '10px' }}>
+                  <button type="submit" style={{ flex: 1, padding: '10px', background: '#1A222C', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Create</button>
+                  <button type="button" onClick={() => setShowModal(false)} style={{ flex: 1, padding: '10px', background: '#f3f4f6', border: '1px solid #ddd', borderRadius: '4px', cursor: 'pointer' }}>Cancel</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {showEditModal && (
+          <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+            <div style={{ background: 'white', padding: '30px', borderRadius: '8px', width: '100%', maxWidth: '500px' }}>
+              <h2 style={{ marginBottom: '20px' }}>Edit User</h2>
+              <form onSubmit={saveEdit}>
+                <div style={{ marginBottom: '15px' }}>
+                  <label style={{ display: 'block', marginBottom: '5px' }}>Username</label>
+                  <input value={editForm.username} onChange={(e) => setEditForm({...editForm, username: e.target.value})} style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '4px', boxSizing: 'border-box' }} />
+                </div>
+                <div style={{ marginBottom: '15px' }}>
+                  <label style={{ display: 'block', marginBottom: '5px' }}>Full Name</label>
+                  <input value={editForm.full_name} onChange={(e) => setEditForm({...editForm, full_name: e.target.value})} style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '4px', boxSizing: 'border-box' }} />
+                </div>
+                <div style={{ marginBottom: '15px' }}>
+                  <label style={{ display: 'block', marginBottom: '5px' }}>Email</label>
+                  <input type="email" value={editForm.email} onChange={(e) => setEditForm({...editForm, email: e.target.value})} style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '4px', boxSizing: 'border-box' }} />
+                </div>
+                <div style={{ marginBottom: '15px' }}>
+                  <label style={{ display: 'block', marginBottom: '5px' }}>Phone</label>
+                  <input value={editForm.phone} onChange={(e) => setEditForm({...editForm, phone: e.target.value})} style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '4px', boxSizing: 'border-box' }} />
+                </div>
+                <div style={{ marginBottom: '20px' }}>
+                  <label style={{ display: 'block', marginBottom: '5px' }}>Role</label>
+                  <select value={editForm.role_id} onChange={(e) => setEditForm({...editForm, role_id: Number(e.target.value)})} style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '4px' }}>
+                    <option value={1}>Admin</option>
+                    <option value={2}>User</option>
+                    <option value={3}>Vendor</option>
+                    <option value={4}>Agent</option>
+                    <option value={5}>Staff</option>
+                  </select>
+                </div>
+                <div style={{ display: 'flex', gap: '10px' }}>
+                  <button type="submit" style={{ flex: 1, padding: '10px', background: '#1A222C', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Save</button>
+                  <button type="button" onClick={() => setShowEditModal(false)} style={{ flex: 1, padding: '10px', background: '#f3f4f6', border: '1px solid #ddd', borderRadius: '4px', cursor: 'pointer' }}>Cancel</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {showPassModal && selectedUser && (
+          <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+            <div style={{ background: 'white', padding: '30px', borderRadius: '8px', width: '100%', maxWidth: '400px' }}>
+              <h2 style={{ marginBottom: '20px' }}>Change Password for {selectedUser.username}</h2>
+              <form onSubmit={changePassword}>
+                <div style={{ marginBottom: '20px' }}>
+                  <label style={{ display: 'block', marginBottom: '5px' }}>New Password</label>
+                  <input type="password" value={newPass} onChange={(e) => setNewPass(e.target.value)} required style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '4px', boxSizing: 'border-box' }} />
+                </div>
+                <div style={{ display: 'flex', gap: '10px' }}>
+                  <button type="submit" style={{ flex: 1, padding: '10px', background: '#1A222C', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Update</button>
+                  <button type="button" onClick={() => { setShowPassModal(false); setNewPass(''); }} style={{ flex: 1, padding: '10px', background: '#f3f4f6', border: '1px solid #ddd', borderRadius: '4px', cursor: 'pointer' }}>Cancel</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
-
-      <style jsx>{`
-        .header {
-          display: flex;
-          justify-content: space-between;
-          align-items: flex-end;
-          margin-bottom: 32px;
-        }
-        .header-title h4 {
-          font-size: 12px;
-          text-transform: uppercase;
-          color: var(--gold-accent);
-          letter-spacing: 1.5px;
-          margin-bottom: 8px;
-          font-weight: 600;
-        }
-        .header-title h1 {
-          font-family: var(--font-serif);
-          font-size: 32px;
-          color: var(--primary-navy);
-          margin-bottom: 8px;
-          letter-spacing: -0.5px;
-        }
-        .header-title p {
-          font-size: 14px;
-          color: var(--text-muted);
-        }
-        .btn-add {
-          background-color: var(--primary-navy);
-          color: white;
-          border: none;
-          padding: 12px 24px;
-          border-radius: 4px;
-          font-size: 14px;
-          font-weight: 600;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          transition: background-color 0.2s;
-          box-shadow: 0 4px 6px -1px rgba(26, 34, 44, 0.2);
-        }
-        .btn-add:hover {
-          background-color: var(--primary-hover);
-        }
-        .table-container {
-          background: white;
-          border: 1px solid var(--border-color);
-          border-radius: 12px;
-          overflow: hidden;
-          box-shadow: 0 1px 3px rgba(0,0,0,0.02);
-        }
-        table {
-          width: 100%;
-          border-collapse: collapse;
-          text-align: left;
-        }
-        th {
-          background-color: #F9FAFB;
-          padding: 16px 24px;
-          font-size: 11px;
-          font-weight: 600;
-          color: var(--text-muted);
-          text-transform: uppercase;
-          letter-spacing: 1px;
-          border-bottom: 1px solid var(--border-color);
-        }
-        td {
-          padding: 16px 24px;
-          font-size: 14px;
-          border-bottom: 1px solid var(--border-color);
-          color: var(--text-main);
-          vertical-align: middle;
-        }
-        tr:last-child td {
-          border-bottom: none;
-        }
-        tr:hover {
-          background-color: #F8F9FA;
-        }
-        .font-medium {
-          font-weight: 600;
-          color: var(--primary-navy);
-        }
-        .text-muted {
-          color: var(--text-muted);
-        }
-        .badge {
-          display: inline-block;
-          padding: 4px 10px;
-          border-radius: 100px;
-          font-size: 11px;
-          font-weight: 600;
-          letter-spacing: 0.5px;
-        }
-        .badge-user {
-          background-color: #F3F4F6;
-          color: #4B5563;
-        }
-        .badge-agent {
-          background-color: var(--gold-light);
-          color: #92400E;
-        }
-        .badge-admin {
-          background-color: var(--primary-navy);
-          color: white;
-        }
-        .actions {
-          display: flex;
-          gap: 12px;
-          justify-content: flex-end;
-        }
-        .btn-action {
-          background: none;
-          border: none;
-          font-size: 13px;
-          font-weight: 600;
-          cursor: pointer;
-          padding: 4px 8px;
-          border-radius: 4px;
-          transition: all 0.2s;
-        }
-        .btn-edit {
-          color: var(--primary-navy);
-        }
-        .btn-edit:hover { background-color: #F3F4F6; }
-        .btn-disable {
-          color: var(--gold-hover);
-        }
-        .btn-disable:hover { background-color: var(--gold-light); }
-        .btn-delete {
-          color: #EF4444;
-        }
-        .btn-delete:hover { background-color: #FEF2F2; }
-      `}</style>
     </AdminLayout>
   );
 }

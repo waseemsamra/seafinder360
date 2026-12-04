@@ -1,14 +1,12 @@
 "use client";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("waseemsamra@gmail.com");
-  const [password, setPassword] = useState("Samra@2008@");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const router = useRouter();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -18,9 +16,29 @@ export default function LoginPage() {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) { setError(error.message); setLoading(false); return; }
     if (data?.user) {
-      const { data: profile } = await supabase.from('profiles').select('role_id').eq('id', data.user.id).maybeSingle();
-      if (profile?.role_id === 1) { router.replace('/admin/dashboard'); return; }
-      router.replace('/'); return;
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role_id')
+        .eq('id', data.user.id)
+        .single();
+      
+      const roleId = profile?.role_id;
+      if (roleId === 1) {
+        window.location.href = '/admin/dashboard';
+        return;
+      } else if (roleId === 2) {
+        window.location.href = '/dashboard';
+        return;
+      } else if (roleId === 4) {
+        window.location.href = '/agent/dashboard';
+        return;
+      } else if (roleId === 5) {
+        window.location.href = '/staff/dashboard';
+        return;
+      } else {
+        window.location.href = '/dashboard';
+        return;
+      }
     }
     setLoading(false);
   };
@@ -28,7 +46,7 @@ export default function LoginPage() {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f5f5f5' }}>
       <div style={{ background: 'white', padding: '40px', borderRadius: '8px', boxShadow: '0 2px 10px rgba(0,0,0,0.1)', width: '100%', maxWidth: '400px' }}>
-        <h1 style={{ textAlign: 'center', marginBottom: '30px' }}>Admin Login</h1>
+        <h1 style={{ textAlign: 'center', marginBottom: '30px' }}>Login</h1>
         <form onSubmit={handleLogin}>
           <div style={{ marginBottom: '20px' }}>
             <label style={{ display: 'block', marginBottom: '5px' }}>Email</label>

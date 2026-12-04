@@ -1,15 +1,18 @@
 import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth/rbac";
 import { createClient } from "@supabase/supabase-js";
 
-function getClient() {
+function getAdminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY!;
   return createClient(url, key);
 }
 
 export async function GET() {
   try {
-    const supabase = getClient();
+    const auth = await requireAdmin();
+    if ('error' in auth) return auth.error;
+    const supabase = getAdminClient();
     const { data, error } = await supabase.from('yachts').select('*').order('id', { ascending: true });
     if (error) throw error;
     return NextResponse.json({ data });
@@ -20,7 +23,9 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const supabase = getClient();
+    const auth = await requireAdmin();
+    if ('error' in auth) return auth.error;
+    const supabase = getAdminClient();
     const body = await req.json();
     const payload: any = {
       name: body.name,
@@ -28,23 +33,36 @@ export async function POST(req: Request) {
       guests: body.guests ? Number(body.guests) : null,
       length: body.length_ft ? Number(body.length_ft) : body.length ? Number(body.length) : null,
       length_ft: body.length_ft ? Number(body.length_ft) : null,
-      length_m: body.length_m ? Number(body.length_m) : null,
       cabins: body.cabins ? Number(body.cabins) : null,
+      price: body.price ? Number(body.price) : null,
       location: body.location || body.marina || null,
       marina: body.marina || body.location || null,
-      price: body.price ? Number(body.price) : null,
-      img: body.img || (Array.isArray(body.gallery) ? body.gallery[0] : null) || null,
-      amenities: body.amenities || body.gallery || {},
-      is_f1: false,
+      img: body.img || body.gallery?.[0] || null,
     };
     if (Array.isArray(body.gallery)) {
-      payload.amenities = { ...(typeof payload.amenities === 'object' && !Array.isArray(payload.amenities) ? payload.amenities : {}), gallery: body.gallery, images: body.gallery };
-    } else if (body.amenities && typeof body.amenities === 'object') {
-      payload.amenities = body.amenities;
+      payload.amenities = { gallery: body.gallery, images: body.gallery };
     }
-    const { data, error } = await supabase.from('yachts').insert([payload]).select().single();
+    const { data, error } = await supabase.from('yachts').insert(payload).select().single();
     if (error) throw error;
     return NextResponse.json({ data });
+  } catch (e: any) {
+    return NextResponse.json({ error: e.message }, { status: 500 });
+  }
+}
+
+export async function PUT(req: Request) {
+  try {
+    const auth = await requireAdmin();
+    if ('error' in auth) return auth.error;
+    const supabase = getAdminClient();
+    const body = await req.json();
+    const updates = Array.isArray(body) ? body : [body];
+    for (const u of updates) {
+      if (!u.id) continue;
+      const { error } = await supabase.from('yachts').update({ price: Number(u.price) }).eq('id', u.id);
+      if (error) throw error;
+    }
+    return NextResponse.json({ success: true });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });
   }
