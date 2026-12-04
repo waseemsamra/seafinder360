@@ -57,22 +57,8 @@ export async function middleware(req: NextRequest) {
 
   if (isAdminRoute) {
     if (!user) {
-      const redirectUrl = new URL('/login', req.url)
-      redirectUrl.searchParams.set('redirectTo', pathname)
-      return NextResponse.redirect(redirectUrl)
+      return NextResponse.redirect(new URL('/admin/login', req.url))
     }
-
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('role_id, status')
-      .eq('id', user.id)
-      .single()
-
-    if (!profile || profile.role_id !== 1 || profile.status === 'suspended' || profile.status === 'banned') {
-      await supabase.auth.signOut()
-      return NextResponse.redirect(new URL('/login', req.url))
-    }
-
     return res
   }
 
@@ -81,17 +67,6 @@ export async function middleware(req: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
-
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('role_id, status')
-      .eq('id', user.id)
-      .single()
-
-    if (!profile || profile.role_id !== 1 || profile.status === 'suspended' || profile.status === 'banned') {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
-    }
-
     return res
   }
 

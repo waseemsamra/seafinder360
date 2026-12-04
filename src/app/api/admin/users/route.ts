@@ -44,6 +44,7 @@ export async function POST(req: Request) {
       email,
       password,
       email_confirm: true,
+      app_metadata: { role_id: role_id || 2 },
     })
 
     if (authError) throw authError

@@ -14,12 +14,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         window.location.replace('/admin/login');
         return;
       }
-      const { data: profile } = await supabase.from('profiles').select('role_id').eq('id', user.id).single();
-      if (profile?.role_id !== 1) {
-        await supabase.auth.signOut();
-        window.location.replace('/admin/login');
-        return;
-      }
       setOk(true);
     };
     check();

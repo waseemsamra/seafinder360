@@ -7,6 +7,7 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showPass, setShowPass] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -16,14 +17,12 @@ export default function AdminLoginPage() {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) { setError(error.message); setLoading(false); return; }
     if (data?.user) {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('role_id')
-        .eq('id', data.user.id)
-        .single();
-      
-      if (profile?.role_id === 1) {
-        window.location.href = '/admin/dashboard';
+      const session = data.session;
+      const res = await fetch('/api/admin/verify', {
+        headers: { Authorization: 'Bearer ' + (session?.access_token || '') },
+      });
+      if (res.ok) {
+        window.location.replace('/admin/dashboard');
         return;
       } else {
         await supabase.auth.signOut();
@@ -47,7 +46,10 @@ export default function AdminLoginPage() {
           </div>
           <div style={{ marginBottom: '20px' }}>
             <label style={{ display: 'block', marginBottom: '5px' }}>Password</label>
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '4px', boxSizing: 'border-box' }} />
+            <div style={{ position: 'relative' }}>
+              <input type={showPass ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} required style={{ width: '100%', padding: '10px', paddingRight: '40px', border: '1px solid #ddd', borderRadius: '4px', boxSizing: 'border-box' }} />
+              <button type="button" onClick={() => setShowPass(!showPass)} style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', fontSize: '18px' }}>{showPass ? '🙈' : '👁️'}</button>
+            </div>
           </div>
           {error && <div style={{ color: 'red', marginBottom: '10px', fontSize: '14px' }}>{error}</div>}
           <button type="submit" disabled={loading} style={{ width: '100%', padding: '12px', background: '#1A222C', color: 'white', border: 'none', borderRadius: '4px', cursor: loading ? 'not-allowed' : 'pointer' }}>
