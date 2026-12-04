@@ -164,7 +164,7 @@ export default function SearchClient() {
                         </div>
                         <div style={{ padding: '16px 0 8px 0', display: 'flex', flexDirection: 'column' }}>
                           <div style={{ fontFamily: "'Inter', sans-serif", fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1.8px', color: '#2C7A7B', fontWeight: 500, marginBottom: '8px' }}>{yacht.location || yacht.marina || 'Dubai'}</div>
-                          <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: '14px', fontWeight: 600, color: '#1A222C', margin: '0 0 4px 0', letterSpacing: '0.5px', textTransform: 'uppercase' }}>{yacht.name}</h3>
+                          <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: '14px', fontWeight: 700, color: '#1A222C', margin: '0 0 4px 0', letterSpacing: '0.5px', textTransform: 'uppercase' }}>{yacht.name}</h3>
                           <div style={{ fontFamily: "'Inter', sans-serif", fontSize: '11px', color: '#6B7280', fontWeight: 300, marginBottom: '10px' }}>
                             {yacht.type || 'Yacht'} · {yacht.length || yacht.length_ft || ''} ft · {yacht.guests || ''} guests
                           </div>
