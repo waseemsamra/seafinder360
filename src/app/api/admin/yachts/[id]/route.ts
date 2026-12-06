@@ -24,13 +24,11 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       marina: body.marina || body.location || null,
       price: body.price ? Number(body.price) : null,
       img: body.img || (Array.isArray(body.gallery) ? body.gallery[0] : null) || null,
-      meta_title: body.meta_title ?? null,
-      meta_description: body.meta_description ?? null,
     };
     if (Array.isArray(body.gallery)) {
-      payload.amenities = { gallery: body.gallery, images: body.gallery, capacity: body.amenities?.capacity ?? null };
+      payload.amenities = { gallery: body.gallery, images: body.gallery, capacity: body.amenities?.capacity ?? null, meta_title: body.amenities?.meta_title ?? null, meta_description: body.amenities?.meta_description ?? null };
     } else if (body.amenities && typeof body.amenities === 'object' && !Array.isArray(body.amenities)) {
-      payload.amenities = { ...body.amenities, capacity: body.amenities?.capacity ?? null };
+      payload.amenities = { ...body.amenities, capacity: body.amenities?.capacity ?? null, meta_title: body.amenities?.meta_title ?? null, meta_description: body.amenities?.meta_description ?? null };
     }
     const { data, error } = await supabase.from('yachts').update(payload).eq('id', id).select().single();
     if (error) throw error;

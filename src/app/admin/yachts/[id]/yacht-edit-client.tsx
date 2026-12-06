@@ -70,8 +70,8 @@ export default function YachtEditClient() {
           marina: data.marina || data.location || "",
           description: data.description ?? "",
           capacity: data.amenities?.capacity ?? "",
-          meta_title: data.meta_title ?? "",
-          meta_description: data.meta_description ?? "",
+          meta_title: data.amenities?.meta_title ?? "",
+          meta_description: data.amenities?.meta_description ?? "",
           model: "",
           length_ft: data.length_ft ?? data.length ?? "",
           year_built: "",
@@ -127,7 +127,7 @@ export default function YachtEditClient() {
     setSaving(true);
     try {
       const supabase = createClient();
-      const payload:any={name:form.name,type:form.type,location:form.location||form.marina,marina:form.marina||form.location}; if(form.length_ft!=='') payload.length_ft=Number(form.length_ft); if(form.guests!=='') payload.guests=Number(form.guests); if(form.cabins!=='') payload.cabins=Number(form.cabins); if(form.price!=='') payload.price=Number(form.price); payload.img=form.img||form.gallery?.[0]||null; payload.meta_title=form.meta_title; payload.meta_description=form.meta_description; if(Array.isArray(form.gallery)) payload.amenities={gallery:form.gallery,images:form.gallery,capacity:form.capacity?Number(form.capacity):null}; else payload.amenities={capacity:form.capacity?Number(form.capacity):null}; const res = await fetch(`/api/admin/yachts/${id}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) }); if(!res.ok) throw new Error((await res.json()).error||'Failed');
+      const payload:any={name:form.name,type:form.type,location:form.location||form.marina,marina:form.marina||form.location}; if(form.length_ft!=='') payload.length_ft=Number(form.length_ft); if(form.guests!=='') payload.guests=Number(form.guests); if(form.cabins!=='') payload.cabins=Number(form.cabins); if(form.price!=='') payload.price=Number(form.price); payload.img=form.img||form.gallery?.[0]||null;  if(Array.isArray(form.gallery)) payload.amenities={gallery:form.gallery,images:form.gallery,capacity:form.capacity?Number(form.capacity):null,meta_title:form.meta_title,meta_description:form.meta_description}; else payload.amenities={capacity:form.capacity?Number(form.capacity):null,meta_title:form.meta_title,meta_description:form.meta_description}; const res = await fetch(`/api/admin/yachts/${id}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) }); if(!res.ok) throw new Error((await res.json()).error||'Failed');
       alert('Yacht updated');
       router.push('/admin/yachts');
     } catch(e:any) { console.error(e); alert(e.message || 'Failed'); }
