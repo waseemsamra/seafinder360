@@ -40,6 +40,7 @@ export default function YachtsPage() {
   const [editing, setEditing] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<number | string | null>(null);
   const [yachts, setYachts] = useState<any[]>([]);
+  const [selected, setSelected] = useState<Set<any>>(new Set());
   const [loading, setLoading] = useState(true);
   const [showBulk, setShowBulk] = useState(false);
   const [bulkPrices, setBulkPrices] = useState<Record<string, string>>({});
@@ -204,6 +205,7 @@ export default function YachtsPage() {
           <div style={{display:'flex',gap:'12px',alignItems:'center'}}>
             <input type="text" placeholder="Search yachts by name..." value={searchTerm} onChange={(e)=>setSearchTerm(e.target.value)} style={{padding:'10px 16px',border:'1px solid #E5E7EB',borderRadius:'8px',fontSize:'14px',minWidth:'280px',color:'#1A222C',background:'#FFFFFF'}}/>
             <button className="btn-secondary" onClick={()=>{setBulkPrices(Object.fromEntries(yachts.map(y=>[y.id, y.raw?.price ?? y.raw?.price_per_hour ?? ""]))); setShowBulk(true);}} style={{marginRight:'8px'}}>Bulk Prices</button>
+            {selected.size > 0 && <button className="btn-secondary" onClick={async()=>{ if(!confirm(`Delete ${selected.size} yachts?`))return; const supabase=createClient(); for(const id of selected){ await supabase.from("yachts").delete().eq("id",id); } setSelected(new Set()); fetchYachts(); }} style={{marginRight:'8px',background:'#dc2626',color:'white'}}>Delete Selected ({selected.size})</button> }
             <button className="btn-primary" onClick={()=>showForm()}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Add Yacht</button>
           </div>
         ) : (
@@ -214,7 +216,7 @@ export default function YachtsPage() {
       {view === "list" && (
         <div className="table-container">
           <table>
-            <thead><tr><th>Yacht</th><th>Location / Marina</th><th>Specs (L / G / C)</th><th>Base Price</th><th>Status</th><th style={{textAlign:'right'}}>Actions</th></tr></thead>
+            <thead><tr><th><input type="checkbox" onChange={(e)=>{ if(e.target.checked) setSelected(new Set(yachts.map(y=>y.id))); else setSelected(new Set()); }} /></th><th>Yacht</th><th>Location / Marina</th><th>Specs (L / G / C)</th><th>Base Price</th><th>Status</th><th style={{textAlign:'right'}}>Actions</th></tr></thead>
             <tbody>
               {false ? (<tr><td colSpan={6} style={{textAlign:'center',padding:'40px',color:'#6B7280'}}>Loading...</td></tr>) :
                filtered.length === 0 ? (<tr><td colSpan={6} style={{textAlign:'center',padding:'40px',color:'#6B7280'}}>No yachts found</td></tr>) :
