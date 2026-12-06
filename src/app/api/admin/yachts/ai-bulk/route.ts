@@ -9,23 +9,28 @@ export async function POST() {
 
     const { data: yachts } = await supabase.from('yachts').select('id,name,type,guests,length_ft').order('id')
     let count = 0
-    for (const y of yachts || []) {
+    const batchSize = 25
+    for (let i = 0; i < (yachts || []).length; i += batchSize) {
+      const batch = (yachts || []).slice(i, i + batchSize)
       try {
-        const prompt = `For yacht "${y.name}" (${y.type}, ${y.length_ft}ft, ${y.guests} guests) in Dubai, return JSON only: {"meta_title":"...","meta_description":"...","description":"...","capacity":<number>}. meta_title max 60 chars, meta_description max 160 chars, description 2-3 sentences, capacity realistic guest count.`
-        const res = await fetch('https://api.openai.com/v1/responses', {
+        const prompt = `For each yacht below, return a JSON array of objects with fields meta_title, meta_description, description, capacity. meta_title max 60 chars, meta_description max 160 chars, description 2-3 sentences, capacity realistic guest count. Yachts:
+` + batch.map(y => `${y.id}|${y.name}|${y.type}|${y.length_ft}ft|${y.guests}g`).join('\n') + `\nReturn ONLY the JSON array, no extra text.`
+        const res = await fetch('https://api.openai.com/v1/chat/completions', {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: 'gpt-4o-mini', tools: [{ type: 'web_search_preview' }], input: prompt }),
+          body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'user', content: prompt }], temperature: 0.4 }),
         })
         const json = await res.json()
-        const text = json.output?.find((o: any) => o.type === 'message')?.content?.[0]?.text || '{}'
+        const text = json.choices?.[0]?.message?.content || '[]'
         const parsed = JSON.parse(text.replace(/```json|```/g, '').trim())
-        const { data: cur } = await supabase.from('yachts').select('amenities').eq('id', y.id).single()
-        const amenities = { ...(cur?.amenities || {}), ...parsed }
-        await supabase.from('yachts').update({ amenities }).eq('id', y.id)
-        count++
+        for (const p of parsed) {
+          const { data: cur } = await supabase.from('yachts').select('amenities').eq('id', p.id).single()
+          const amenities = { ...(cur?.amenities || {}), ...p }
+          await supabase.from('yachts').update({ amenities }).eq('id', p.id)
+          count++
+        }
       } catch (e) {
-        console.error('failed', y.id, e)
+        console.error('batch failed', i, e)
       }
     }
     return NextResponse.json({ success: true, updated: count })
