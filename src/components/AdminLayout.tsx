@@ -98,6 +98,10 @@ export default function AdminLayout({ children, user, activePage = "users" }: Ad
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 12h20"></path><path d="M12 2v20"></path></svg>
                 Watersports
               </Link>
+              <Link href="/admin/watersports-activities" className={`nav-item ${activePage === 'ws-activities' ? 'active' : ''}`}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 12h20"></path><path d="M12 2v20"></path></svg>
+                WS Activities
+              </Link>
               <Link href="/admin/categories" className={`nav-item ${activePage === 'categories' ? 'active' : ''}`}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                 Categories
