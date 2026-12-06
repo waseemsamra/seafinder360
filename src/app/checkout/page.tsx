@@ -7,6 +7,9 @@ export default function CheckoutPage() {
   const [startTime, setStartTime] = useState("09:00");
   const [endTime, setEndTime] = useState("10:00");
   const [hours, setHours] = useState(1);
+  const [addons, setAddons] = useState<any[]>([]);
+  const [selectedAddons, setSelectedAddons] = useState<Set<any>>(new Set());
+  useEffect(() => { fetch('/api/admin/watersports-activities').then(r=>r.json()).then(d=>setAddons(d.items||[])); }, []);
   const [selectedDate, setSelectedDate] = useState("Sun, 25 Oct 2026");
   const [showCalendar, setShowCalendar] = useState(false);
   useEffect(() => {
@@ -41,6 +44,16 @@ export default function CheckoutPage() {
       </header>
       <div className="container">
         <div className="left-col">
+          <div style={{marginBottom:"20px",padding:"15px",background:"#f9f9f9",borderRadius:"8px"}}>
+            <h3 style={{marginBottom:"10px"}}>Add-ons (Watersports)</h3>
+            {addons.map(a=>(
+              <label key={a.id} style={{display:"flex",alignItems:"center",gap:"8px",marginBottom:"6px"}}>
+                <input type="checkbox" checked={selectedAddons.has(a.id)} onChange={(e)=>{const ns=new Set(selectedAddons); if(e.target.checked) ns.add(a.id); else ns.delete(a.id); setSelectedAddons(ns);}} />
+                {a.name} - AED {a.price}/hr
+              </label>
+            ))}
+            {selectedAddons.size>0 && <div style={{marginTop:"8px",fontWeight:700}}>Add-ons total: AED {addons.filter(a=>selectedAddons.has(a.id)).reduce((t,a)=>t+(a.price||0),0)}</div>}
+          </div>
           <div className="yacht-header-card">
             <div className="yacht-info">
               <h2>Italian Yacht 66FT</h2>
