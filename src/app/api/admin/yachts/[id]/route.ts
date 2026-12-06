@@ -23,6 +23,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       location: body.location || body.marina || null,
       marina: body.marina || body.location || null,
       price: body.price ? Number(body.price) : null,
+      description: body.description ?? null,
       img: body.img || (Array.isArray(body.gallery) ? body.gallery[0] : null) || null,
     };
     if (Array.isArray(body.gallery)) {
