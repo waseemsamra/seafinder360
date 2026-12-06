@@ -21,6 +21,8 @@ type YachtForm = {
   location: string;
   marina: string;
   description: string;
+  meta_title: string;
+  meta_description: string;
   model: string;
   length_ft: string;
   year_built: string;
@@ -49,7 +51,7 @@ export default function YachtsPage() {
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState<YachtForm>({
-    name: "", type: "Motor Yacht", location: "", marina: "", description: "",
+    name: "", type: "Motor Yacht", location: "", marina: "", description: "", meta_title: "", meta_description: "",
     model: "", length_ft: "", year_built: "", guests: "", cabins: "", bathrooms: "",
     guests_overnight: "", bedrooms: "", price: "", amenities: [], gallery: [], img: "",
   });
@@ -128,7 +130,7 @@ export default function YachtsPage() {
     if (name) loadYachtForEdit(name);
     else {
       setEditingId(null);
-      setForm({ name: "", type: "Motor Yacht", location: "", marina: "", description: "", model: "", length_ft: "", year_built: "", guests: "", cabins: "", bathrooms: "", guests_overnight: "", bedrooms: "", price: "", amenities: [], gallery: [], img: "" });
+      setForm({ name: "", type: "Motor Yacht", location: "", marina: "", description: "", meta_title: "", meta_description: "", model: "", length_ft: "", year_built: "", guests: "", cabins: "", bathrooms: "", guests_overnight: "", bedrooms: "", price: "", amenities: [], gallery: [], img: "" });
     }
   };
   const showList = () => { setView("list"); setEditing(null); setEditingId(null); };
@@ -244,6 +246,9 @@ export default function YachtsPage() {
               <div className="form-group"><label>Yacht Type</label><select className="form-control" value={form.type} onChange={(e)=>setForm({...form,type:e.target.value})}><option>Motor Yacht</option><option>Sailing Yacht</option><option>Catamaran</option><option>Superyacht</option></select></div>
               <div className="form-group"><label>Location / Marina</label><input type="text" className="form-control" value={form.location} onChange={(e)=>setForm({...form,location:e.target.value,marina:e.target.value})}/></div>
               <div className="form-group full-width"><label>Description</label><textarea className="form-control" value={form.description} onChange={(e)=>setForm({...form,description:e.target.value})}/></div>
+              <div className="form-group full-width"><label>Meta Title</label><input className="form-control" value={form.meta_title} onChange={(e)=>setForm({...form,meta_title:e.target.value})}/></div>
+              <div className="form-group full-width"><label>Meta Description</label><textarea className="form-control" value={form.meta_description} onChange={(e)=>setForm({...form,meta_description:e.target.value})}/></div>
+              <div className="form-group"><button type="button" className="btn-secondary" onClick={async()=>{ try { const res=await fetch('/api/admin/yachts/ai-seo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:form.name,type:form.type,guests:form.guests,length_ft:form.length_ft})}); const d=await res.json(); setForm(prev=>({...prev,description:d.description||prev.description,meta_title:d.meta_title||prev.meta_title,meta_description:d.meta_description||prev.meta_description})); } catch(e){ alert('AI failed'); } }}>AI SEO Fill</button></div>
             </div>
           </div>
 
