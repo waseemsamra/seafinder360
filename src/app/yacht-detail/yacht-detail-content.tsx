@@ -151,7 +151,7 @@ export default function YachtDetailContent() {
 
             <div style={{ background: "#F9F9FA", borderRadius: "12px", padding: "30px", border: "1px solid #E5E7EB" }}>
               <h3 style={{ fontSize: "20px", fontFamily: "'Playfair Display', serif", fontWeight: 700, marginBottom: "20px", color: "#1A222C" }}>About this yacht</h3>
-              <p style={{ fontSize: "14px", color: "#6B7280", lineHeight: 1.7 }}>{yacht.description}</p>
+              <p style={{ fontSize: "14px", color: "#6B7280", lineHeight: 1.7 }}>{yacht.description || yacht.amenities?.description}</p>
             </div>
 
             <div style={{ background: "#F9F9FA", borderRadius: "12px", padding: "30px", border: "1px solid #E5E7EB" }}>
