@@ -156,7 +156,7 @@ export default function YachtEditClient() {
           <h2 className="section-title">Basic Information</h2>
           <div className="form-grid">
             <div className="form-group full-width"><label>Yacht Name</label><input type="text" className="form-control" value={form.name} onChange={(e)=>setForm({...form,name:e.target.value})}/></div>
-            <div className="form-group"><label>Yacht Type</label><select className="form-control" value={form.type} onChange={(e)=>setForm({...form,type:e.target.value})}><option>Motor Yacht</option><option>Sailing Yacht</option><option>Catamaran</option><option>Superyacht</option></select></div>
+            <div className="form-group"><label>Yacht Type</label><select className="form-control" value={form.type} onChange={(e)=>setForm({...form,type:e.target.value})} disabled={form.category==="Watersports"}><option>Motor Yacht</option><option>Sailing Yacht</option><option>Catamaran</option><option>Superyacht</option></select></div>
             <div className="form-group"><label>Location / Marina</label><input type="text" className="form-control" value={form.location} onChange={(e)=>setForm({...form,location:e.target.value,marina:e.target.value})}/></div>
             <div className="form-group full-width"><label>Description</label><textarea className="form-control" value={form.description} onChange={(e)=>setForm({...form,description:e.target.value})}/></div>
             <div className="form-group"><label>Category</label><select className="form-control" value={form.category} onChange={(e)=>setForm({...form,category:e.target.value})}><option>Yachts</option><option>Watersports</option></select></div>
@@ -170,14 +170,14 @@ export default function YachtEditClient() {
         <div className="form-section">
           <h2 className="section-title">Specifications</h2>
           <div className="form-grid-3">
-            <div className="form-group"><label>Model Name</label><input type="text" className="form-control" value={form.model} onChange={(e)=>setForm({...form,model:e.target.value})}/></div>
-            <div className="form-group"><label>Yacht Length (ft)</label><input type="number" className="form-control" value={form.length_ft} onChange={(e)=>setForm({...form,length_ft:e.target.value})}/></div>
-            <div className="form-group"><label>Year Built</label><input type="number" className="form-control" value={form.year_built} onChange={(e)=>setForm({...form,year_built:e.target.value})}/></div>
-            <div className="form-group"><label>Guest Capacity (Pax)</label><input type="number" className="form-control" value={form.guests} onChange={(e)=>setForm({...form,guests:e.target.value})}/></div>
-            <div className="form-group"><label>Cabins</label><input type="number" className="form-control" value={form.cabins} onChange={(e)=>setForm({...form,cabins:e.target.value})}/></div>
-            <div className="form-group"><label>Bathrooms</label><input type="number" className="form-control" value={form.bathrooms} onChange={(e)=>setForm({...form,bathrooms:e.target.value})}/></div>
-            <div className="form-group"><label>Guests Overnight</label><input type="number" className="form-control" value={form.guests_overnight} onChange={(e)=>setForm({...form,guests_overnight:e.target.value})}/></div>
-            <div className="form-group"><label>Bedrooms</label><input type="number" className="form-control" value={form.bedrooms} onChange={(e)=>setForm({...form,bedrooms:e.target.value})}/></div>
+            <div className="form-group"><label>Model Name</label><input type="text" className="form-control" value={form.model} onChange={(e)=>setForm({...form,model:e.target.value})} disabled={form.category==="Watersports"}/></div>
+            <div className="form-group"><label>Yacht Length (ft)</label><input type="number" className="form-control" value={form.length_ft} onChange={(e)=>setForm({...form,length_ft:e.target.value})} disabled={form.category==="Watersports"}/></div>
+            <div className="form-group"><label>Year Built</label><input type="number" className="form-control" value={form.year_built} onChange={(e)=>setForm({...form,year_built:e.target.value})} disabled={form.category==="Watersports"}/></div>
+            <div className="form-group"><label>Guest Capacity (Pax)</label><input type="number" className="form-control" value={form.guests} onChange={(e)=>setForm({...form,guests:e.target.value})} disabled={form.category==="Watersports"}/></div>
+            <div className="form-group"><label>Cabins</label><input type="number" className="form-control" value={form.cabins} onChange={(e)=>setForm({...form,cabins:e.target.value})} disabled={form.category==="Watersports"}/></div>
+            <div className="form-group"><label>Bathrooms</label><input type="number" className="form-control" value={form.bathrooms} onChange={(e)=>setForm({...form,bathrooms:e.target.value})} disabled={form.category==="Watersports"}/></div>
+            <div className="form-group"><label>Guests Overnight</label><input type="number" className="form-control" value={form.guests_overnight} onChange={(e)=>setForm({...form,guests_overnight:e.target.value})} disabled={form.category==="Watersports"}/></div>
+            <div className="form-group"><label>Bedrooms</label><input type="number" className="form-control" value={form.bedrooms} onChange={(e)=>setForm({...form,bedrooms:e.target.value})} disabled={form.category==="Watersports"}/></div>
             <div className="form-group"><label>Base Price (AED/hr)</label><input type="number" className="form-control" value={form.price} onChange={(e)=>setForm({...form,price:e.target.value})}/></div>
           </div>
         </div>
