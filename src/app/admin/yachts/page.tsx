@@ -107,6 +107,7 @@ export default function YachtsPage() {
           location: data.location || data.marina || "",
           marina: data.marina || data.location || "",
           description: "",
+          category: data.amenities?.category ?? "Yachts",
           model: "",
           length_ft: data.length_ft ?? data.length ?? "",
           year_built: "",
