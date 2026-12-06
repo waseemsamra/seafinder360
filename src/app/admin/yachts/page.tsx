@@ -43,6 +43,7 @@ export default function YachtsPage() {
   const [editing, setEditing] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<number | string | null>(null);
   const [yachts, setYachts] = useState<any[]>([]);
+  const [bulkProgress, setBulkProgress] = useState(0);
   const [selected, setSelected] = useState<Set<any>>(new Set());
   const [loading, setLoading] = useState(true);
   const [showBulk, setShowBulk] = useState(false);
@@ -212,7 +213,25 @@ export default function YachtsPage() {
             <input type="text" placeholder="Search yachts by name..." value={searchTerm} onChange={(e)=>setSearchTerm(e.target.value)} style={{padding:'10px 16px',border:'1px solid #E5E7EB',borderRadius:'8px',fontSize:'14px',minWidth:'280px',color:'#1A222C',background:'#FFFFFF'}}/>
             <button className="btn-secondary" onClick={()=>{setBulkPrices(Object.fromEntries(yachts.map(y=>[y.id, y.raw?.price ?? y.raw?.price_per_hour ?? ""]))); setShowBulk(true);}} style={{marginRight:'8px'}}>Bulk Prices</button>
             {selected.size > 0 && <button className="btn-secondary" onClick={async()=>{ if(!confirm(`Delete ${selected.size} yachts?`))return; const supabase=createClient(); for(const id of selected){ await supabase.from("yachts").delete().eq("id",id); } setSelected(new Set()); fetchYachts(); }} style={{marginRight:'8px',background:'#dc2626',color:'white'}}>Delete Selected ({selected.size})</button> }
-            <button className="btn-secondary" onClick={async()=>{ if(!confirm("Run AI SEO+capacity on all yachts? This may take a while.")) return; const res=await fetch("/api/admin/yachts/ai-bulk",{method:"POST"}); const d=await res.json(); alert("Updated "+(d.updated||0)+" yachts"); fetchYachts(); }} style={{marginRight:"8px"}}>AI Fill All</button>
+            <button className="btn-secondary" onClick={async()=>{
+              if(!confirm("Run AI SEO+capacity on all yachts? This may take a while.")) return;
+              let offset=0, total=0, updated=0;
+              setBulkProgress(0);
+              while(true){
+                const res=await fetch("/api/admin/yachts/ai-bulk",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({offset,limit:25})});
+                const d=await res.json();
+                if(d.error){ alert(d.error); break; }
+                updated += d.updated||0;
+                total = d.total||total;
+                offset = d.nextOffset||offset+25;
+                setBulkProgress(total? Math.round((offset/total)*100) : 100);
+                if(offset >= total) break;
+              }
+              alert("Updated "+updated+" yachts");
+              setBulkProgress(0);
+              fetchYachts();
+            }} style={{marginRight:"8px"}} disabled={bulkProgress>0}>AI Fill All {bulkProgress>0? `(${bulkProgress}%)` : ''}</button>
+            {bulkProgress>0 && <div style={{width:"200px",height:"8px",background:"#eee",borderRadius:"4px",overflow:"hidden",display:"inline-block",verticalAlign:"middle",marginLeft:"8px"}}><div style={{width:bulkProgress+"%",height:"100%",background:"#2C7A7B"}}></div></div>}
             <button className="btn-primary" onClick={()=>showForm()}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Add Yacht</button>
           </div>
         ) : (
