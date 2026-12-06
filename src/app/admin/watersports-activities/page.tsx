@@ -13,8 +13,7 @@ export default function WSActivitiesPage() {
     const r = await fetch('/api/admin/watersports-activities', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
     const d = await r.json();
     if (d.error) { alert(d.error); return; }
-    setForm({ name: "", type: "Jet Ski", price: "", guests: "", image: "", description: "" });
-    fetchItems();
+    window.location.href = `/admin/watersports-activities/${d.item.id}`;
   };
   const del = async (id: any) => { if (!confirm('Delete?')) return; await fetch(`/api/admin/watersports-activities?id=${id}`, { method: 'DELETE' }); fetchItems(); };
   return (
@@ -40,7 +39,7 @@ export default function WSActivitiesPage() {
                   <td style={{ padding: '10px' }}>{item.type}</td>
                   <td style={{ padding: '10px' }}>AED {item.price}</td>
                   <td style={{ padding: '10px' }}>{item.guests}</td>
-                  <td style={{ padding: '10px' }}><button onClick={() => del(item.id)} style={{ padding: '6px 12px', background: '#dc2626', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Delete</button></td>
+                  <td style={{ padding: '10px' }}><button onClick={()=>{ window.location.href = `/admin/watersports-activities/${item.id}`; }} style={{ padding: '6px 12px', background: '#2563eb', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', marginRight: '6px' }}>Edit</button><button onClick={() => del(item.id)} style={{ padding: '6px 12px', background: '#dc2626', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Delete</button></td>
                 </tr>
               ))}
             </tbody>
